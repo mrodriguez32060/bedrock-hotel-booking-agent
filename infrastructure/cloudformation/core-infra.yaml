@@ -1,0 +1,123 @@
+# Core Infrastructure for Bedrock Hotel Booking Agent.
+# Sample as I didn't use cloudformation for this project.
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Core infrastructure for Bedrock Hotel Booking Agent
+  (DynamoDB tables + IAM roles only)
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    Description: Environment name (dev, test, prod)
+
+Resources:
+
+  ### DynamoDB: Room Availability ###
+  HotelRoomAvailabilityTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub hotelRoomAvailabilityTable-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: date
+          AttributeType: S
+        - AttributeName: roomType
+          AttributeType: S
+      KeySchema:
+        - AttributeName: date
+          KeyType: HASH
+        - AttributeName: roomType
+          KeyType: RANGE
+
+  ### DynamoDB: Room Booking ###
+  HotelRoomBookingTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub hotelRoomBookingTable-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: bookingID
+          AttributeType: S
+      KeySchema:
+        - AttributeName: bookingID
+          KeyType: HASH
+
+  ### IAM Role: Lambda Execution ###
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub bedrock-hotel-lambda-role-${EnvironmentName}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DynamoDBAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                Resource:
+                  - !GetAtt HotelRoomAvailabilityTable.Arn
+                  - !GetAtt HotelRoomBookingTable.Arn
+
+  ### IAM Role: EC2 Agent Client ###
+  EC2AgentClientRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub bedrock-hotel-ec2-role-${EnvironmentName}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: BedrockInvokePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeAgent
+                  - bedrock:InvokeModel
+                  - bedrock:Retrieve
+                Resource: "*"
+
+  EC2AgentInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub bedrock-hotel-ec2-profile-${EnvironmentName}
+      Roles:
+        - !Ref EC2AgentClientRole
+
+Outputs:
+
+  RoomAvailabilityTableName:
+    Description: DynamoDB table for room availability
+    Value: !Ref HotelRoomAvailabilityTable
+
+  RoomBookingTableName:
+    Description: DynamoDB table for room bookings
+    Value: !Ref HotelRoomBookingTable
+
+  LambdaExecutionRoleArn:
+    Description: IAM role ARN for Lambda functions
+    Value: !GetAtt LambdaExecutionRole.Arn
+
+  EC2InstanceProfileName:
+    Description: Instance profile for EC2 agent client
+    Value: !Ref EC2AgentInstanceProfile

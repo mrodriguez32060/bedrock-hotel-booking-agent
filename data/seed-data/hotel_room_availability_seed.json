@@ -1,0 +1,53 @@
+[
+    {
+      "date": "2025-12-25",
+      "roomType": "Sea View",
+      "roomInventory": 0
+    },
+    {
+      "date": "2025-12-25",
+      "roomType": "Garden View",
+      "roomInventory": 0
+    },
+    {
+      "date": "2025-12-26",
+      "roomType": "Sea View",
+      "roomInventory": 8
+    },
+    {
+      "date": "2025-12-26",
+      "roomType": "Garden View",
+      "roomInventory": 8
+    },
+    {
+      "date": "2025-12-27",
+      "roomType": "Sea View",
+      "roomInventory": 10
+    },
+    {
+      "date": "2025-12-27",
+      "roomType": "Garden View",
+      "roomInventory": 4
+    },
+    {
+      "date": "2025-12-28",
+      "roomType": "Sea View",
+      "roomInventory": 7
+    },
+    {
+      "date": "2025-12-28",
+      "roomType": "Garden View",
+      "roomInventory": 8
+    },
+    {
+      "date": "2025-12-29",
+      "roomType": "Sea View",
+      "roomInventory": 10
+    },
+    {
+      "date": "2025-12-29",
+      "roomType": "Garden View",
+      "roomInventory": 4
+    }
+  ]
+  

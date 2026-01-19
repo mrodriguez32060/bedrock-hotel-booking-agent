@@ -1,0 +1,16 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AllowBedrockAgentInvocation",
+        "Effect": "Allow",
+        "Action": [
+          "bedrock:InvokeAgent",
+          "bedrock:InvokeModel",
+          "bedrock:Retrieve"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+  

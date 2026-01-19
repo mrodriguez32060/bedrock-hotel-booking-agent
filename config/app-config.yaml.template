@@ -1,0 +1,13 @@
+aws:
+  region: us-east-1
+
+bedrock:
+  agent_id: <REPLACE_WITH_AGENT_ID>
+  agent_alias_id: <REPLACE_WITH_AGENT_ALIAS_ID>
+
+dynamodb:
+  room_availability_table: hotelRoomAvailabilityTable-dev
+  room_booking_table: hotelRoomBookingTable-dev
+
+logging:
+  level: INFO
