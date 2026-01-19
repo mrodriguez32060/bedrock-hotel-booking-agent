@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant User
+    participant UI
+    participant Agent
+    participant Lambda
+    participant DynamoDB
+
+    User->>UI: Search room
+    UI->>Agent: Invoke agent
+    Agent->>Lambda: getRoomInventory
+    Lambda->>DynamoDB: Query
+    DynamoDB-->>Lambda: Results
+    Lambda-->>Agent: Availability
+    Agent-->>UI: Response

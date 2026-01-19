@@ -1,0 +1,33 @@
+graph TD
+    %% User & UI
+    User -->|Chat / Requests| UI[Streamlit UI<br/>Local Dev Machine]
+    UI -->|HTTPS / SDK| EC2App[Agent Client App<br/>EC2 Instance]
+
+    %% Bedrock Agent
+    EC2App --> Agent[Amazon Bedrock Agent<br/>Hotel Booking Agent<br/>Claude / Titan]
+
+    %% Guardrails & Memory
+    Agent --> Guardrails[Bedrock Guardrails<br/>- Toxicity<br/>- Hallucination<br/>- PII Redaction]
+    Agent --> STM[Short-Term Memory<br/>Session Context]
+    Agent --> LTM[Long-Term Memory<br/>User Preferences]
+
+    %% Knowledge Base
+    Agent --> KB[Bedrock Knowledge Base<br/>Hotel Info & Amenities]
+    KB --> S3Docs[S3 Bucket<br/>Hotel PDFs]
+
+    %% Action Groups
+    Agent --> AG1[Action Group 1<br/>Room Availability]
+    Agent --> AG2[Action Group 2<br/>Room Booking]
+
+    %% Lambdas
+    AG1 --> Lambda1[Lambda: roomAvailabilityFunction]
+    AG2 --> Lambda2[Lambda: roomBookingFunction]
+
+    %% Databases
+    Lambda1 --> DDB1[DynamoDB<br/>hotelRoomAvailabilityTable]
+    Lambda2 --> DDB2[DynamoDB<br/>hotelRoomBookingTable]
+
+    %% Responses
+    DDB1 --> Lambda1 --> Agent
+    DDB2 --> Lambda2 --> Agent
+    Agent --> EC2App --> UI --> User
